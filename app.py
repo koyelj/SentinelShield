@@ -1,4 +1,6 @@
+
 from flask import Flask, render_template, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from engine.detector import detect_attack
 from engine.rate_limiter import check_rate_limit
@@ -13,6 +15,14 @@ from database.db import (
 )
 
 app = Flask(__name__)
+
+# Trust one reverse proxy (Render)
+app.wsgi_app = ProxyFix(
+    app.wsgi_app,
+    x_for=1,
+    x_proto=1,
+    x_host=1
+)
 
 initialize_database()
 
