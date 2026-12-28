@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SentinelShield | Security Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="header">
+    <h1>🛡 SentinelShield</h1>
+    <p>Advanced Intrusion Detection & Web Protection System</p>
+</header>
+
+<main class="container">
+
+    <section class="card analyzer">
+        <h2>HTTP Request Analyzer</h2>
+
+        <p>Enter suspicious input to analyze it using security rules.</p>
+
+        <form method="POST" action="/">
+            <textarea
+                name="user_input"
+                placeholder="Enter HTTP request or suspicious input here..."
+                required>{{ user_input }}</textarea>
+
+            <button type="submit">Analyze Request</button>
+        </form>
+    </section>
+
+
+    {% if result %}
+    <section class="card result">
+
+        <h2>Detection Results</h2>
+
+        {% if result.status == "BLOCKED" %}
+
+            <h3 class="danger">⚠ THREAT DETECTED</h3>
+
+            <p>Security Status: BLOCKED</p>
+
+            <p>Detected Attack Types:</p>
+
+            <ul>
+                {% for attack in result.attacks %}
+                    <li>{{ attack }}</li>
+                {% endfor %}
+            </ul>
+
+        {% else %}
+
+            <h3 class="safe">✓ REQUEST SAFE</h3>
+
+            <p>No known attack patterns detected.</p>
+
+        {% endif %}
+
+    </section>
+    {% endif %}
+
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>Total Requests</h3>
+            <p>{{ statistics.total_requests }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Threats Detected</h3>
+            <p>{{ statistics.threats_detected }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Blocked Requests</h3>
+            <p>{{ statistics.blocked_requests }}</p>
+        </div>
+
+    </section>
+
+
+    <section class="card">
+        <h2>Attack Type Summary</h2>
+
+        {% if attack_summary %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Attack Type</th>
+                        <th>Total Detected</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for attack in attack_summary %}
+                    <tr>
+                        <td>{{ attack.attack_type }}</td>
+                        <td>{{ attack.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+            <p>No attack data available yet.</p>
+        {% endif %}
+    </section>
+
+
+    <section class="card">
+        <h2>IP Monitoring</h2>
+
+        {% if ip_activity %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Total Requests</th>
+                        <th>Blocked Requests</th>
+                        <th>Last Seen</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ip in ip_activity %}
+                    <tr>
+                        <td>{{ ip.ip_address }}</td>
+                        <td>{{ ip.total_requests }}</td>
+                        <td>{{ ip.blocked_requests }}</td>
+                        <td>{{ ip.last_seen }}</td>
+                        <td>
+                            {% if ip.status == "SUSPICIOUS" %}
+                                <span class="danger">SUSPICIOUS</span>
+                            {% else %}
+                                <span class="safe">NORMAL</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+            <p>No IP activity available yet.</p>
+        {% endif %}
+    </section>
+
+
+    <section class="card logs">
+
+        <h2>Recent Security Logs</h2>
+
+        {% if logs %}
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Source IP</th>
+                        <th>Status</th>
+                        <th>Attack Type</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for log in logs[:10] %}
+                    <tr>
+                        <td>{{ log[0] }}</td>
+                        <td>{{ log[2] }}</td>
+
+                        <td>
+                            {% if log[3] == "BLOCKED" %}
+                                <span class="danger">BLOCKED</span>
+                            {% else %}
+                                <span class="safe">SAFE</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ log[4] }}</td>
+                        <td>{{ log[5] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p>No security logs available.</p>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+
+<footer>
+    <p>SentinelShield | Rule-Based Intrusion Detection System</p>
+</footer>
+
+</body>
+</html>
